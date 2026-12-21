@@ -33,8 +33,6 @@ function WindowsIcon({ className }: { className?: string }) {
 
 type Platform = "macos" | "windows";
 
-const STORAGE = "https://qqksobcaqvqsvczbuvbf.supabase.co/storage/v1/object/public/downloads";
-
 const platformData = {
   macos: {
     name: "macOS",
@@ -42,7 +40,7 @@ const platformData = {
     version: "1.0.10",
     size: "~18 MB",
     filename: "CodrexAI-1.0.10-mac.dmg",
-    downloadUrl: `${STORAGE}/CodrexAI-1.0.10-mac.dmg`,
+    downloadUrl: "/api/download-url?platform=macos",
     requirements: [
       { icon: Cpu, text: "Apple Silicon or Intel Mac" },
       { icon: Monitor, text: "macOS 12.0 Monterey or later" },
@@ -56,7 +54,7 @@ const platformData = {
     version: "1.0.10",
     size: "~90 MB",
     filename: "CodrexAI-1.0.10-win.exe",
-    downloadUrl: `${STORAGE}/CodrexAI-1.0.10-win.exe`,
+    downloadUrl: "/api/download-url?platform=windows",
     requirements: [
       { icon: Cpu, text: "64-bit processor" },
       { icon: Monitor, text: "Windows 10/11 (64-bit)" },
