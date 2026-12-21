@@ -257,6 +257,29 @@ app.post("/checkout", authMiddleware, async (c) => {
 
 // POST /api/webhooks/stripe
 // NOTE: bodyParser must be false (set in config above) for signature verification to work
+// Installer downloads. The binaries sit in a PRIVATE Supabase Storage bucket, so
+// signed-in users get a short-lived signed URL (15 min) as JSON. Bucket and file
+// names are configurable; they must match what release.yml uploads.
+const DOWNLOAD_FILES = {
+  macos: "CodrexAI-1.0.10-mac.dmg",
+  windows: "CodrexAI-1.0.10-win.exe",
+};
+const DOWNLOAD_TTL_SECONDS = 900;
+
+app.get("/download-url", authMiddleware, async (c) => {
+  const path = DOWNLOAD_FILES[c.req.query("platform")];
+  if (!path) return c.json({ error: "Unknown platform" }, 400);
+  const bucket = process.env.DOWNLOAD_BUCKET || "releases";
+  const { data, error } = await getSupabase().storage
+    .from(bucket)
+    .createSignedUrl(path, DOWNLOAD_TTL_SECONDS);
+  if (error || !data?.signedUrl) {
+    return c.json({ error: "Download unavailable" }, 502);
+  }
+  c.header("Cache-Control", "no-store");
+  return c.json({ url: data.signedUrl, expiresIn: DOWNLOAD_TTL_SECONDS });
+});
+
 app.post("/webhooks/stripe", async (c) => {
   const stripe = getStripe();
   const sig = c.req.header("stripe-signature");

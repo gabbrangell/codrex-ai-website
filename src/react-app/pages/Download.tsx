@@ -1,4 +1,7 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { useAuth } from "@/react-app/contexts/AuthContext";
+import { apiFetch } from "@/react-app/lib/api";
 import Header from "@/react-app/components/Header";
 import Footer from "@/react-app/components/Footer";
 import { Button } from "@/react-app/components/ui/button";
@@ -33,8 +36,6 @@ function WindowsIcon({ className }: { className?: string }) {
 
 type Platform = "macos" | "windows";
 
-const STORAGE = "https://qqksobcaqvqsvczbuvbf.supabase.co/storage/v1/object/public/downloads";
-
 const platformData = {
   macos: {
     name: "macOS",
@@ -42,7 +43,6 @@ const platformData = {
     version: "1.0.10",
     size: "~18 MB",
     filename: "CodrexAI-1.0.10-mac.dmg",
-    downloadUrl: `${STORAGE}/CodrexAI-1.0.10-mac.dmg`,
     requirements: [
       { icon: Cpu, text: "Apple Silicon or Intel Mac" },
       { icon: Monitor, text: "macOS 12.0 Monterey or later" },
@@ -56,7 +56,6 @@ const platformData = {
     version: "1.0.10",
     size: "~90 MB",
     filename: "CodrexAI-1.0.10-win.exe",
-    downloadUrl: `${STORAGE}/CodrexAI-1.0.10-win.exe`,
     requirements: [
       { icon: Cpu, text: "64-bit processor" },
       { icon: Monitor, text: "Windows 10/11 (64-bit)" },
@@ -99,11 +98,32 @@ export default function DownloadPage() {
 
   const platform = platformData[selectedPlatform];
 
-  const handleDownload = () => {
-    const link = document.createElement("a");
-    link.href = platformData[selectedPlatform].downloadUrl;
-    link.download = platformData[selectedPlatform].filename;
-    link.click();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [downloading, setDownloading] = useState(false);
+
+  const handleDownload = async () => {
+    if (!user) {
+      navigate("/auth");
+      return;
+    }
+    setDownloading(true);
+    setDownloadError(null);
+    try {
+      const res = await apiFetch(`/api/download-url?platform=${selectedPlatform}`);
+      if (res.status === 401) {
+        navigate("/auth");
+        return;
+      }
+      const body = await res.json();
+      if (!res.ok || !body.url) throw new Error(body.error || "Download unavailable");
+      window.location.href = body.url;
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : "Download unavailable");
+    } finally {
+      setDownloading(false);
+    }
   };
 
   return (
@@ -218,12 +238,16 @@ export default function DownloadPage() {
               ) : (
                 <Button
                   onClick={handleDownload}
+                  disabled={downloading}
                   size="lg"
                   className="h-14 px-8 text-lg bg-gradient-to-r from-primary to-cyan-400 hover:opacity-90 shadow-lg shadow-primary/25"
                 >
                   <Download className="h-5 w-5 mr-2" />
                   Download for {platform.name}
                 </Button>
+              )}
+              {downloadError && (
+                <p className="text-sm text-destructive mt-3">{downloadError}</p>
               )}
             </div>
           </div>

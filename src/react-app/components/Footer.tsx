@@ -64,7 +64,7 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center gap-2 group">
               <img 
-                src="https://019c7654-4730-764c-8284-efa1d6013897.mochausercontent.com/codrex-logo-flat-cyan.png" 
+                src="/codrex-logo.svg" 
                 alt="Codrex AI Logo" 
                 className="h-9 w-9 rounded-lg shadow-lg shadow-primary/25"
               />
