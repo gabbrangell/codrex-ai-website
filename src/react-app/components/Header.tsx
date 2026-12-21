@@ -30,7 +30,7 @@ export default function Header() {
         <Link to="/" className="flex items-center gap-2 group">
           <div className="relative">
             <img
-              src="https://019c7654-4730-764c-8284-efa1d6013897.mochausercontent.com/codrex-logo-flat-cyan.png"
+              src="/codrex-logo.svg"
               alt="Codrex AI Logo"
               className="h-9 w-9 rounded-lg shadow-lg shadow-primary/25 transition-all group-hover:shadow-primary/40"
             />

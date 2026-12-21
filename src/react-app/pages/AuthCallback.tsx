@@ -58,7 +58,7 @@ export default function AuthCallbackPage() {
       <div className="min-h-screen bg-background flex items-center justify-center px-4">
         <div className="text-center max-w-sm">
           <img
-            src="https://019c7654-4730-764c-8284-efa1d6013897.mochausercontent.com/codrex-logo-flat-cyan.png"
+            src="/codrex-logo.svg"
             alt="Codrex AI"
             className="h-12 w-12 mx-auto mb-5"
           />
